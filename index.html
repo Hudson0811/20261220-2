@@ -37,17 +37,23 @@
       );
       height: 5px;
     }
+    .hotspot-stage {
+      cursor: crosshair;
+      user-select: none;
+    }
     .hotspot-zone {
       position: absolute;
       border-radius: 9999px;
-      background: rgba(239, 68, 68, 0);
-      border: 2px solid rgba(239, 68, 68, 0);
-      transition: all 0.2s ease;
-      cursor: pointer;
+      background: transparent;
+      border: none;
+      cursor: crosshair;
+      z-index: 10;
     }
-    .hotspot-zone:hover {
-      background: rgba(197, 160, 89, 0.22);
-      border-color: rgba(197, 160, 89, 0.85);
+    .hotspot-zone:hover,
+    .hotspot-zone:focus {
+      background: transparent;
+      border: none;
+      outline: none;
     }
     .finger-zone {
       position: absolute;
@@ -71,9 +77,33 @@
       pointer-events: none;
       z-index: 20;
     }
+    .wrong-mark {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      background: rgba(225, 29, 72, 0.92);
+      color: #fff;
+      font-weight: 900;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 30;
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.45);
+      animation: wrongFade 0.85s ease forwards;
+    }
     @keyframes popIn {
       0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
       100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+    @keyframes wrongFade {
+      0% { transform: translate(-50%, -50%) scale(0.6); opacity: 1; }
+      20% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+      70% { transform: translate(-50%, -50%) scale(1); opacity: 0.9; }
+      100% { transform: translate(-50%, -50%) scale(0.85); opacity: 0; }
     }
   </style>
 </head>
@@ -122,19 +152,19 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-bold text-[#141E30]">關卡 1：點擊「錯誤坐姿」的 3 個問題處</h2>
-            <p class="text-xs text-[#141E30]/65">觀察左右兩張對比圖，找出其中一張不良坐姿的錯誤熱點。</p>
+            <p class="text-xs text-[#141E30]/65">觀察左右兩張對比圖，找出其中一張不良坐姿的錯誤熱點（點錯會出現 ✕ 提示）。</p>
           </div>
           <span class="text-xs font-bold px-3 py-1 rounded-full bg-[#F8F5EE] border border-[#141E30]/15">
             已找到 <span id="s1Count" class="text-rose-600">0</span> / 3
           </span>
         </div>
 
-        <div class="relative w-full overflow-hidden rounded-xl border border-[#141E30]/15 bg-slate-100 aspect-[16/9]">
-          <img src="posture.jpg" alt="鋼琴坐姿對比圖" class="w-full h-full object-cover" />
-          <!-- Hotspots on right side (incorrect posture) -->
-          <button type="button" class="hotspot-zone" style="top:20%;left:56%;width:22%;height:34%;" onclick="hitPosture('back')" title="檢查背部與頸部"></button>
-          <button type="button" class="hotspot-zone" style="top:52%;left:60%;width:18%;height:18%;" onclick="hitPosture('elbow')" title="檢查手肘高度"></button>
-          <button type="button" class="hotspot-zone" style="top:72%;left:54%;width:20%;height:20%;" onclick="hitPosture('bench')" title="檢查坐椅深淺"></button>
+        <div id="s1Container" class="hotspot-stage relative w-full overflow-hidden rounded-xl border border-[#141E30]/15 bg-slate-100 aspect-[16/9]" onclick="handleMiss(event, 's1Container', 's1Feedback')">
+          <img src="posture.jpg" alt="鋼琴坐姿對比圖" class="w-full h-full object-cover pointer-events-none" draggable="false" />
+          <!-- Invisible Hotspots on right side (incorrect posture) -->
+          <button type="button" class="hotspot-zone" style="top:20%;left:56%;width:22%;height:34%;" onclick="hitPosture(event, 'back')"></button>
+          <button type="button" class="hotspot-zone" style="top:52%;left:60%;width:18%;height:18%;" onclick="hitPosture(event, 'elbow')"></button>
+          <button type="button" class="hotspot-zone" style="top:72%;left:54%;width:20%;height:20%;" onclick="hitPosture(event, 'bench')"></button>
 
           <div id="pin-back" class="hidden found-pin bg-rose-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-lg whitespace-nowrap" style="top:37%;left:66%;">✓ 駝背／脖子前傾</div>
           <div id="pin-elbow" class="hidden found-pin bg-rose-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-lg whitespace-nowrap" style="top:60%;left:68%;">✓ 手肘過低</div>
@@ -142,7 +172,7 @@
         </div>
 
         <div id="s1Feedback" class="p-3 rounded-xl bg-[#F8F5EE] border border-[#141E30]/10 text-xs text-[#141E30]/80">
-          提示：可點擊右側人物的<strong>背部/頸部</strong>、<strong>手肘</strong>與<strong>坐椅位置</strong>。
+          提示：仔細比較左右兩邊的<strong>背部/頸部</strong>、<strong>手肘</strong>與<strong>坐椅位置</strong>，直接點擊你覺得有錯的地方！
         </div>
 
         <div class="flex justify-end">
@@ -157,24 +187,24 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-bold text-[#141E30]">關卡 2：手部特寫糾錯（共 2 處）</h2>
-            <p class="text-xs text-[#141E30]/65">請點擊照片中不符合「拱形手型」與「平行手腕」的錯誤位置。</p>
+            <p class="text-xs text-[#141E30]/65">請點擊照片中不符合「拱形手型」與「平行手腕」的錯誤位置（點錯會出現 ✕ 提示）。</p>
           </div>
           <span class="text-xs font-bold px-3 py-1 rounded-full bg-[#F8F5EE] border border-[#141E30]/15">
             已找到 <span id="s2Count" class="text-rose-600">0</span> / 2
           </span>
         </div>
 
-        <div class="relative w-full overflow-hidden rounded-xl border border-[#141E30]/15 bg-slate-100 aspect-[16/9]">
-          <img src="hand.jpg" alt="鋼琴手部特寫錯誤圖" class="w-full h-full object-cover" />
-          <button type="button" class="hotspot-zone" style="top:34%;left:55%;width:22%;height:26%;" onclick="hitHand('wrist')" title="檢查手腕高度"></button>
-          <button type="button" class="hotspot-zone" style="top:45%;left:26%;width:28%;height:28%;" onclick="hitHand('finger')" title="檢查指關節"></button>
+        <div id="s2Container" class="hotspot-stage relative w-full overflow-hidden rounded-xl border border-[#141E30]/15 bg-slate-100 aspect-[16/9]" onclick="handleMiss(event, 's2Container', 's2Feedback')">
+          <img src="hand.jpg" alt="鋼琴手部特寫錯誤圖" class="w-full h-full object-cover pointer-events-none" draggable="false" />
+          <button type="button" class="hotspot-zone" style="top:34%;left:55%;width:22%;height:26%;" onclick="hitHand(event, 'wrist')"></button>
+          <button type="button" class="hotspot-zone" style="top:45%;left:26%;width:28%;height:28%;" onclick="hitHand(event, 'finger')"></button>
 
           <div id="pin-wrist" class="hidden found-pin bg-rose-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-lg whitespace-nowrap" style="top:47%;left:66%;">✓ 手腕塌陷</div>
           <div id="pin-finger" class="hidden found-pin bg-rose-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-lg whitespace-nowrap" style="top:58%;left:40%;">✓ 手指扁平／折指</div>
         </div>
 
         <div id="s2Feedback" class="p-3 rounded-xl bg-[#F8F5EE] border border-[#141E30]/10 text-xs text-[#141E30]/80">
-          提示：觀察靠近琴鍵邊緣的<strong>手腕</strong>，以及壓平在琴鍵上的<strong>手指指節</strong>。
+          提示：觀察靠近琴鍵邊緣的<strong>手腕</strong>，以及壓平在琴鍵上的<strong>手指指節</strong>，直接點擊錯誤處！
         </div>
 
         <div class="flex justify-between">
@@ -198,20 +228,20 @@
         </div>
 
         <div class="relative w-full overflow-hidden rounded-xl border border-[#141E30]/15 bg-slate-100 aspect-[16/9]">
-          <img src="fingers.jpg" alt="雙手俯拍琴鍵圖" class="w-full h-full object-cover" />
+          <img src="fingers.jpg" alt="雙手俯拍琴鍵圖" class="w-full h-full object-cover pointer-events-none" draggable="false" />
           <!-- Left Hand (5=pinky to 1=thumb) -->
-          <button type="button" class="finger-zone" style="top:51%;left:18%;" onclick="hitFinger('L5')" title="左手小指"></button>
-          <button type="button" class="finger-zone" style="top:40%;left:23%;" onclick="hitFinger('L4')" title="左手無名指"></button>
-          <button type="button" class="finger-zone" style="top:37%;left:28.5%;" onclick="hitFinger('L3')" title="左手中指"></button>
-          <button type="button" class="finger-zone" style="top:41%;left:34%;" onclick="hitFinger('L2')" title="左手食指"></button>
-          <button type="button" class="finger-zone" style="top:61%;left:41%;" onclick="hitFinger('L1')" title="左手大拇指"></button>
+          <button type="button" class="finger-zone" style="top:51%;left:18%;" onclick="hitFinger('L5')"></button>
+          <button type="button" class="finger-zone" style="top:40%;left:23%;" onclick="hitFinger('L4')"></button>
+          <button type="button" class="finger-zone" style="top:37%;left:28.5%;" onclick="hitFinger('L3')"></button>
+          <button type="button" class="finger-zone" style="top:41%;left:34%;" onclick="hitFinger('L2')"></button>
+          <button type="button" class="finger-zone" style="top:61%;left:41%;" onclick="hitFinger('L1')"></button>
 
           <!-- Right Hand (1=thumb to 5=pinky) -->
-          <button type="button" class="finger-zone" style="top:61%;left:52.5%;" onclick="hitFinger('R1')" title="右手大拇指"></button>
-          <button type="button" class="finger-zone" style="top:42%;left:59%;" onclick="hitFinger('R2')" title="右手食指"></button>
-          <button type="button" class="finger-zone" style="top:37%;left:64.5%;" onclick="hitFinger('R3')" title="右手中指"></button>
-          <button type="button" class="finger-zone" style="top:40%;left:70%;" onclick="hitFinger('R4')" title="右手無名指"></button>
-          <button type="button" class="finger-zone" style="top:51%;left:76.5%;" onclick="hitFinger('R5')" title="右手小指"></button>
+          <button type="button" class="finger-zone" style="top:61%;left:52.5%;" onclick="hitFinger('R1')"></button>
+          <button type="button" class="finger-zone" style="top:42%;left:59%;" onclick="hitFinger('R2')"></button>
+          <button type="button" class="finger-zone" style="top:37%;left:64.5%;" onclick="hitFinger('R3')"></button>
+          <button type="button" class="finger-zone" style="top:40%;left:70%;" onclick="hitFinger('R4')"></button>
+          <button type="button" class="finger-zone" style="top:51%;left:76.5%;" onclick="hitFinger('R5')"></button>
         </div>
 
         <div id="s3Feedback" class="p-3 rounded-xl bg-[#F8F5EE] border border-[#141E30]/10 text-xs text-[#141E30]/80">
@@ -324,7 +354,26 @@
       btn.addEventListener('click', () => goStage(Number(btn.dataset.tab)));
     });
 
-    function hitPosture(key) {
+    function handleMiss(event, containerId, feedbackId) {
+      const container = document.getElementById(containerId);
+      const rect = container.getBoundingClientRect();
+      const xPercent = ((event.clientX - rect.left) / rect.width) * 100;
+      const yPercent = ((event.clientY - rect.top) / rect.height) * 100;
+
+      const mark = document.createElement('div');
+      mark.className = 'wrong-mark';
+      mark.style.left = `${xPercent}%`;
+      mark.style.top = `${yPercent}%`;
+      mark.textContent = '✕';
+      container.appendChild(mark);
+      setTimeout(() => mark.remove(), 850);
+
+      document.getElementById(feedbackId).innerHTML =
+        '<strong class="text-rose-600">✕ 這裡沒問題喔，再仔細觀察其他地方！</strong>';
+    }
+
+    function hitPosture(event, key) {
+      event.stopPropagation();
       if (postureFound[key]) return;
       postureFound[key] = true;
       document.getElementById(`pin-${key}`).classList.remove('hidden');
@@ -340,7 +389,8 @@
       updateTotalScore();
     }
 
-    function hitHand(key) {
+    function hitHand(event, key) {
+      event.stopPropagation();
       if (handFound[key]) return;
       handFound[key] = true;
       document.getElementById(`pin-${key}`).classList.remove('hidden');
@@ -369,7 +419,7 @@
           document.getElementById('toStage4').disabled = false;
         }
       } else {
-        document.getElementById('s3Feedback').innerHTML = '<strong class="text-rose-600">點錯手指囉！再確認一次左右手與 1–5 編號。</strong>';
+        document.getElementById('s3Feedback').innerHTML = '<strong class="text-rose-600">✕ 點錯手指囉！再確認一次左右手與 1–5 編號。</strong>';
       }
       updateTotalScore();
     }
