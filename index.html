@@ -61,14 +61,14 @@
       width: 6.5%;
       aspect-ratio: 1 / 1;
       border-radius: 9999px;
-      background: rgba(20, 30, 48, 0.12);
-      border: 2px dashed rgba(229, 207, 156, 0.9);
+      background: rgba(20, 30, 48, 0.14);
+      border: 2px dashed rgba(229, 207, 156, 0.95);
       cursor: pointer;
       transition: all 0.2s ease;
     }
     .finger-zone:hover {
       background: rgba(197, 160, 89, 0.45);
-      transform: translate(-50%, -50%) scale(1.15);
+      transform: translate(-50%, -50%) scale(1.12);
     }
     .found-pin {
       position: absolute;
@@ -95,6 +95,15 @@
       box-shadow: 0 4px 12px rgba(225, 29, 72, 0.45);
       animation: wrongFade 0.85s ease forwards;
     }
+    .hint-pulse {
+      animation: hintGlow 1s ease 2;
+      border: 2px solid #f59e0b !important;
+      background: rgba(245, 158, 11, 0.2) !important;
+    }
+    @keyframes hintGlow {
+      0%, 100% { transform: scale(1); opacity: 0.4; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
     @keyframes popIn {
       0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
       100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
@@ -120,7 +129,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-base font-black tracking-tight">單元二：演奏基本功與姿勢糾錯</h1>
-          <p class="text-[11px] text-[#E5CF9C]/80">坐姿糾錯 × 手型特寫 × 1–5 指法辨識 × 力度記號</p>
+          <p class="text-[11px] text-[#E5CF9C]/80">坐姿糾錯 × 手型特寫 × C大調指法辨識 × 力度記號</p>
         </div>
       </div>
 
@@ -141,38 +150,43 @@
     <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-4">
       <!-- Stage Tabs -->
       <nav class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-bold">
-        <button data-tab="1" class="tab-btn px-3 py-2 rounded-xl border bg-[#141E30] text-[#E5CF9C] border-[#141E30]">1. 坐姿糾錯 (3處)</button>
-        <button data-tab="2" class="tab-btn px-3 py-2 rounded-xl border bg-white text-[#141E30]/70 border-[#141E30]/15">2. 手型特寫 (2處)</button>
-        <button data-tab="3" class="tab-btn px-3 py-2 rounded-xl border bg-white text-[#141E30]/70 border-[#141E30]/15">3. 1–5 指法辨識</button>
-        <button data-tab="4" class="tab-btn px-3 py-2 rounded-xl border bg-white text-[#141E30]/70 border-[#141E30]/15">4. 力度與手型問答</button>
+        <button data-tab="1" class="tab-btn px-3 py-2 rounded-xl border bg-[#141E30] text-[#E5CF9C] border-[#141E30]">1. 坐姿糾錯 (30分)</button>
+        <button data-tab="2" class="tab-btn px-3 py-2 rounded-xl border bg-white text-[#141E30]/70 border-[#141E30]/15">2. 手型特寫 (20分)</button>
+        <button data-tab="3" class="tab-btn px-3 py-2 rounded-xl border bg-white text-[#141E30]/70 border-[#141E30]/15">3. C大調指法 (30分)</button>
+        <button data-tab="4" class="tab-btn px-3 py-2 rounded-xl border bg-white text-[#141E30]/70 border-[#141E30]/15">4. 力度與基本功 (20分)</button>
       </nav>
 
       <!-- STAGE 1: Posture -->
       <section id="stage-1" class="bg-white rounded-2xl p-4 sm:p-5 shadow-md border border-[#141E30]/10 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-base font-bold text-[#141E30]">關卡 1：點擊「錯誤坐姿」的 3 個問題處</h2>
-            <p class="text-xs text-[#141E30]/65">觀察左右兩張對比圖，找出其中一張不良坐姿的錯誤熱點（點錯會出現 ✕ 提示）。</p>
+            <h2 class="text-base font-bold text-[#141E30]">關卡 1：找出「錯誤坐姿」的 3 個問題處</h2>
+            <p class="text-xs text-[#141E30]/65">比較左右兩張對比圖，直接點擊明顯不正確的位置（點錯會出現 ✕ 提示）。</p>
           </div>
-          <span class="text-xs font-bold px-3 py-1 rounded-full bg-[#F8F5EE] border border-[#141E30]/15">
-            已找到 <span id="s1Count" class="text-rose-600">0</span> / 3
-          </span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="flashHint('s1')" class="text-[11px] font-bold px-2.5 py-1 rounded-full border border-[#C5A059] text-[#141E30] hover:bg-[#C5A059]/15 cursor-pointer">
+              💡 提示一次
+            </button>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-[#F8F5EE] border border-[#141E30]/15">
+              已找到 <span id="s1Count" class="text-rose-600">0</span> / 3
+            </span>
+          </div>
         </div>
 
         <div id="s1Container" class="hotspot-stage relative w-full overflow-hidden rounded-xl border border-[#141E30]/15 bg-slate-100 aspect-[16/9]" onclick="handleMiss(event, 's1Container', 's1Feedback')">
           <img src="posture.jpg" alt="鋼琴坐姿對比圖" class="w-full h-full object-cover pointer-events-none" draggable="false" />
-          <!-- Invisible Hotspots on right side (incorrect posture) -->
-          <button type="button" class="hotspot-zone" style="top:20%;left:56%;width:22%;height:34%;" onclick="hitPosture(event, 'back')"></button>
-          <button type="button" class="hotspot-zone" style="top:52%;left:60%;width:18%;height:18%;" onclick="hitPosture(event, 'elbow')"></button>
-          <button type="button" class="hotspot-zone" style="top:72%;left:54%;width:20%;height:20%;" onclick="hitPosture(event, 'bench')"></button>
+          <!-- 3 clear non-overlapping hotspots on right image -->
+          <button id="hs-neck" type="button" class="hotspot-zone" style="top:16%;left:67%;width:14%;height:20%;" onclick="hitPosture(event, 'neck')"></button>
+          <button id="hs-back" type="button" class="hotspot-zone" style="top:34%;left:55%;width:14%;height:26%;" onclick="hitPosture(event, 'back')"></button>
+          <button id="hs-elbow" type="button" class="hotspot-zone" style="top:54%;left:62%;width:16%;height:18%;" onclick="hitPosture(event, 'elbow')"></button>
 
-          <div id="pin-back" class="hidden found-pin bg-rose-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-lg whitespace-nowrap" style="top:37%;left:66%;">✓ 駝背／脖子前傾</div>
-          <div id="pin-elbow" class="hidden found-pin bg-rose-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-lg whitespace-nowrap" style="top:60%;left:68%;">✓ 手肘過低</div>
-          <div id="pin-bench" class="hidden found-pin bg-rose-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-lg whitespace-nowrap" style="top:82%;left:63%;">✓ 坐椅太滿</div>
+          <div id="pin-neck" class="hidden found-pin bg-rose-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-lg whitespace-nowrap" style="top:24%;left:74%;">✓ 低頭／脖子前傾</div>
+          <div id="pin-back" class="hidden found-pin bg-rose-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-lg whitespace-nowrap" style="top:46%;left:62%;">✓ 駝背彎腰</div>
+          <div id="pin-elbow" class="hidden found-pin bg-rose-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-lg whitespace-nowrap" style="top:63%;left:70%;">✓ 手肘過低</div>
         </div>
 
         <div id="s1Feedback" class="p-3 rounded-xl bg-[#F8F5EE] border border-[#141E30]/10 text-xs text-[#141E30]/80">
-          提示：仔細比較左右兩邊的<strong>背部/頸部</strong>、<strong>手肘</strong>與<strong>坐椅位置</strong>，直接點擊你覺得有錯的地方！
+          提示：仔細比較左右兩人的<strong>頭部頸部角度</strong>、<strong>背部曲線</strong>與<strong>手肘高度</strong>。
         </div>
 
         <div class="flex justify-end">
@@ -187,24 +201,29 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-bold text-[#141E30]">關卡 2：手部特寫糾錯（共 2 處）</h2>
-            <p class="text-xs text-[#141E30]/65">請點擊照片中不符合「拱形手型」與「平行手腕」的錯誤位置（點錯會出現 ✕ 提示）。</p>
+            <p class="text-xs text-[#141E30]/65">請點擊照片中不符合「圓潤拱形手型」與「平行手腕」的錯誤位置。</p>
           </div>
-          <span class="text-xs font-bold px-3 py-1 rounded-full bg-[#F8F5EE] border border-[#141E30]/15">
-            已找到 <span id="s2Count" class="text-rose-600">0</span> / 2
-          </span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="flashHint('s2')" class="text-[11px] font-bold px-2.5 py-1 rounded-full border border-[#C5A059] text-[#141E30] hover:bg-[#C5A059]/15 cursor-pointer">
+              💡 提示一次
+            </button>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-[#F8F5EE] border border-[#141E30]/15">
+              已找到 <span id="s2Count" class="text-rose-600">0</span> / 2
+            </span>
+          </div>
         </div>
 
         <div id="s2Container" class="hotspot-stage relative w-full overflow-hidden rounded-xl border border-[#141E30]/15 bg-slate-100 aspect-[16/9]" onclick="handleMiss(event, 's2Container', 's2Feedback')">
           <img src="hand.jpg" alt="鋼琴手部特寫錯誤圖" class="w-full h-full object-cover pointer-events-none" draggable="false" />
-          <button type="button" class="hotspot-zone" style="top:34%;left:55%;width:22%;height:26%;" onclick="hitHand(event, 'wrist')"></button>
-          <button type="button" class="hotspot-zone" style="top:45%;left:26%;width:28%;height:28%;" onclick="hitHand(event, 'finger')"></button>
+          <button id="hs-wrist" type="button" class="hotspot-zone" style="top:34%;left:55%;width:22%;height:26%;" onclick="hitHand(event, 'wrist')"></button>
+          <button id="hs-finger" type="button" class="hotspot-zone" style="top:45%;left:26%;width:28%;height:28%;" onclick="hitHand(event, 'finger')"></button>
 
           <div id="pin-wrist" class="hidden found-pin bg-rose-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-lg whitespace-nowrap" style="top:47%;left:66%;">✓ 手腕塌陷</div>
           <div id="pin-finger" class="hidden found-pin bg-rose-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-lg whitespace-nowrap" style="top:58%;left:40%;">✓ 手指扁平／折指</div>
         </div>
 
         <div id="s2Feedback" class="p-3 rounded-xl bg-[#F8F5EE] border border-[#141E30]/10 text-xs text-[#141E30]/80">
-          提示：觀察靠近琴鍵邊緣的<strong>手腕</strong>，以及壓平在琴鍵上的<strong>手指指節</strong>，直接點擊錯誤處！
+          提示：觀察靠近琴鍵邊緣的<strong>手腕</strong>，以及壓平在琴鍵上的<strong>手指指節</strong>。
         </div>
 
         <div class="flex justify-between">
@@ -215,37 +234,37 @@
         </div>
       </section>
 
-      <!-- STAGE 3: Finger Numbering 1-5 -->
+      <!-- STAGE 3: C Major Five-Finger Position -->
       <section id="stage-3" class="hidden bg-white rounded-2xl p-4 sm:p-5 shadow-md border border-[#141E30]/10 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-base font-bold text-[#141E30]">關卡 3：雙手 1–5 指法辨識</h2>
-            <p class="text-xs text-[#141E30]/65">依照題目指示，點擊照片中正確的手指圓圈（共 3 題）。</p>
+            <h2 class="text-base font-bold text-[#141E30]">關卡 3：C 大調五指位置指法辨識</h2>
+            <p class="text-xs text-[#141E30]/65">假設雙手放在 <strong>C 大調五指位置（Do–Re–Mi–Fa–Sol）</strong>，依題目點擊對應手指。</p>
           </div>
           <span class="text-xs font-bold px-3 py-1 rounded-full bg-[#141E30] text-[#E5CF9C]" id="fingerPrompt">
-            題目 1/3：請點擊「右手第 1 指（大拇指）」
+            題目 1/3：右手彈「Mi（3 音）」應用哪一指？
           </span>
         </div>
 
-        <div class="relative w-full overflow-hidden rounded-xl border border-[#141E30]/15 bg-slate-100 aspect-[16/9]">
+        <div id="s3Container" class="relative w-full overflow-hidden rounded-xl border border-[#141E30]/15 bg-slate-100 aspect-[16/9]">
           <img src="fingers.jpg" alt="雙手俯拍琴鍵圖" class="w-full h-full object-cover pointer-events-none" draggable="false" />
           <!-- Left Hand (5=pinky to 1=thumb) -->
-          <button type="button" class="finger-zone" style="top:51%;left:18%;" onclick="hitFinger('L5')"></button>
-          <button type="button" class="finger-zone" style="top:40%;left:23%;" onclick="hitFinger('L4')"></button>
-          <button type="button" class="finger-zone" style="top:37%;left:28.5%;" onclick="hitFinger('L3')"></button>
-          <button type="button" class="finger-zone" style="top:41%;left:34%;" onclick="hitFinger('L2')"></button>
-          <button type="button" class="finger-zone" style="top:61%;left:41%;" onclick="hitFinger('L1')"></button>
+          <button type="button" class="finger-zone" style="top:51%;left:18%;" onclick="hitFinger(event, 'L5')"></button>
+          <button type="button" class="finger-zone" style="top:40%;left:23%;" onclick="hitFinger(event, 'L4')"></button>
+          <button type="button" class="finger-zone" style="top:37%;left:28.5%;" onclick="hitFinger(event, 'L3')"></button>
+          <button type="button" class="finger-zone" style="top:41%;left:34%;" onclick="hitFinger(event, 'L2')"></button>
+          <button type="button" class="finger-zone" style="top:61%;left:41%;" onclick="hitFinger(event, 'L1')"></button>
 
           <!-- Right Hand (1=thumb to 5=pinky) -->
-          <button type="button" class="finger-zone" style="top:61%;left:52.5%;" onclick="hitFinger('R1')"></button>
-          <button type="button" class="finger-zone" style="top:42%;left:59%;" onclick="hitFinger('R2')"></button>
-          <button type="button" class="finger-zone" style="top:37%;left:64.5%;" onclick="hitFinger('R3')"></button>
-          <button type="button" class="finger-zone" style="top:40%;left:70%;" onclick="hitFinger('R4')"></button>
-          <button type="button" class="finger-zone" style="top:51%;left:76.5%;" onclick="hitFinger('R5')"></button>
+          <button type="button" class="finger-zone" style="top:61%;left:52.5%;" onclick="hitFinger(event, 'R1')"></button>
+          <button type="button" class="finger-zone" style="top:42%;left:59%;" onclick="hitFinger(event, 'R2')"></button>
+          <button type="button" class="finger-zone" style="top:37%;left:64.5%;" onclick="hitFinger(event, 'R3')"></button>
+          <button type="button" class="finger-zone" style="top:40%;left:70%;" onclick="hitFinger(event, 'R4')"></button>
+          <button type="button" class="finger-zone" style="top:51%;left:76.5%;" onclick="hitFinger(event, 'R5')"></button>
         </div>
 
         <div id="s3Feedback" class="p-3 rounded-xl bg-[#F8F5EE] border border-[#141E30]/10 text-xs text-[#141E30]/80">
-          提示：雙手的大拇指都是 <strong>1 指</strong>，小指都是 <strong>5 指</strong>。
+          提示：右手 Do(1)–Re(2)–Mi(3)–Fa(4)–Sol(5)；左手由低到高是 Do(5)–Re(4)–Mi(3)–Fa(2)–Sol(1)。
         </div>
 
         <div class="flex justify-between">
@@ -259,13 +278,13 @@
       <!-- STAGE 4: Dynamics & Terms -->
       <section id="stage-4" class="hidden bg-white rounded-2xl p-4 sm:p-5 shadow-md border border-[#141E30]/10 space-y-4">
         <div>
-          <h2 class="text-base font-bold text-[#141E30]">關卡 4：力度記號與基本功問答</h2>
-          <p class="text-xs text-[#141E30]/65">完成最後 3 題選擇題，即可結算單元二成績。</p>
+          <h2 class="text-base font-bold text-[#141E30]">關卡 4：力度記號與基本功問答（共 20 分）</h2>
+          <p class="text-xs text-[#141E30]/65">完成最後 2 題選擇題（每題 10 分），即可結算單元二成績。</p>
         </div>
 
         <div class="space-y-3">
           <div class="bg-[#F8F5EE] p-3.5 rounded-xl border border-[#141E30]/10">
-            <p class="text-xs font-bold mb-2">1. 力度記號中，由「極弱」到「極強」的排列是？</p>
+            <p class="text-xs font-bold mb-2">1. 力度記號中，由「極弱」到「極強」的正確排列是？</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <button type="button" onclick="ansQ(1, true, this)" class="q1-btn py-2 px-3 rounded-lg bg-white border border-[#141E30]/15 text-xs font-bold cursor-pointer">ppp → p → f → fff</button>
               <button type="button" onclick="ansQ(1, false, this)" class="q1-btn py-2 px-3 rounded-lg bg-white border border-[#141E30]/15 text-xs font-bold cursor-pointer">fff → f → p → ppp</button>
@@ -277,14 +296,6 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <button type="button" onclick="ansQ(2, true, this)" class="q2-btn py-2 px-3 rounded-lg bg-white border border-[#141E30]/15 text-xs font-bold cursor-pointer">音量逐漸變大</button>
               <button type="button" onclick="ansQ(2, false, this)" class="q2-btn py-2 px-3 rounded-lg bg-white border border-[#141E30]/15 text-xs font-bold cursor-pointer">速度逐漸變慢</button>
-            </div>
-          </div>
-
-          <div class="bg-[#F8F5EE] p-3.5 rounded-xl border border-[#141E30]/10">
-            <p class="text-xs font-bold mb-2">3. 哪一種觸鍵方式才是正確的鋼琴基本功？</p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <button type="button" onclick="ansQ(3, true, this)" class="q3-btn py-2 px-3 rounded-lg bg-white border border-[#141E30]/15 text-xs font-bold cursor-pointer">手掌呈圓潤拱形、指尖支撐</button>
-              <button type="button" onclick="ansQ(3, false, this)" class="q3-btn py-2 px-3 rounded-lg bg-white border border-[#141E30]/15 text-xs font-bold cursor-pointer">手指伸直平貼、手腕下壓</button>
             </div>
           </div>
         </div>
@@ -317,22 +328,22 @@
   </div>
 
   <script>
-    const postureFound = { back: false, elbow: false, bench: false };
+    const postureFound = { neck: false, back: false, elbow: false };
     const handFound = { wrist: false, finger: false };
     const fingerTasks = [
-      { target: 'R1', label: '請點擊「右手第 1 指（大拇指）」' },
-      { target: 'L5', label: '請點擊「左手第 5 指（小指）」' },
-      { target: 'R3', label: '請點擊「右手第 3 指（中指）」' }
+      { target: 'R3', label: '右手彈「Mi（3 音）」應用哪一指？' },
+      { target: 'L5', label: '左手彈最低的「Do」應用哪一指？' },
+      { target: 'R1', label: '右手彈「Do（1 音）」應用哪一指？' }
     ];
     let fingerStep = 0;
-    const quizAns = { 1: null, 2: null, 3: null };
+    const quizAns = { 1: null, 2: null };
 
     function updateTotalScore() {
       const s1 = Object.values(postureFound).filter(Boolean).length * 10; // 30
       const s2 = Object.values(handFound).filter(Boolean).length * 10;    // 20
       const s3 = fingerStep * 10;                                         // 30
-      const s4 = Object.values(quizAns).filter(v => v === true).length * 7; // max 21 -> cap 20
-      const total = Math.min(100, s1 + s2 + s3 + Math.min(20, s4));
+      const s4 = Object.values(quizAns).filter(v => v === true).length * 10; // 20
+      const total = s1 + s2 + s3 + s4;
       document.getElementById('scoreDisplay').textContent = total;
       return total;
     }
@@ -354,12 +365,10 @@
       btn.addEventListener('click', () => goStage(Number(btn.dataset.tab)));
     });
 
-    function handleMiss(event, containerId, feedbackId) {
-      const container = document.getElementById(containerId);
+    function showWrongMark(container, clientX, clientY) {
       const rect = container.getBoundingClientRect();
-      const xPercent = ((event.clientX - rect.left) / rect.width) * 100;
-      const yPercent = ((event.clientY - rect.top) / rect.height) * 100;
-
+      const xPercent = ((clientX - rect.left) / rect.width) * 100;
+      const yPercent = ((clientY - rect.top) / rect.height) * 100;
       const mark = document.createElement('div');
       mark.className = 'wrong-mark';
       mark.style.left = `${xPercent}%`;
@@ -367,9 +376,22 @@
       mark.textContent = '✕';
       container.appendChild(mark);
       setTimeout(() => mark.remove(), 850);
+    }
 
+    function handleMiss(event, containerId, feedbackId) {
+      showWrongMark(document.getElementById(containerId), event.clientX, event.clientY);
       document.getElementById(feedbackId).innerHTML =
         '<strong class="text-rose-600">✕ 這裡沒問題喔，再仔細觀察其他地方！</strong>';
+    }
+
+    function flashHint(stage) {
+      const ids = stage === 's1'
+        ? Object.keys(postureFound).filter(k => !postureFound[k]).map(k => `hs-${k}`)
+        : Object.keys(handFound).filter(k => !handFound[k]).map(k => `hs-${k}`);
+      if (ids.length === 0) return;
+      const el = document.getElementById(ids[0]);
+      el.classList.add('hint-pulse');
+      setTimeout(() => el.classList.remove('hint-pulse'), 2000);
     }
 
     function hitPosture(event, key) {
@@ -380,9 +402,9 @@
       const count = Object.values(postureFound).filter(Boolean).length;
       document.getElementById('s1Count').textContent = count;
       const msg = {
-        back: '正確抓出「駝背／脖子前傾」！彈奏時脊椎應自然挺直、肩膀放鬆。',
-        elbow: '正確抓出「手肘過低」！手肘應與琴鍵保持水平或略高一點。',
-        bench: '正確抓出「坐椅太滿」！建議只坐琴椅前 1/3～1/2，雙腳平踩地面。'
+        neck: '正確抓出「低頭／脖子前傾」！彈奏時視線應自然平視琴譜，避免頸椎緊繃。',
+        back: '正確抓出「駝背彎腰」！脊椎應自然挺直，讓力量順暢傳遞。',
+        elbow: '正確抓出「手肘過低」！手肘應與琴鍵保持水平或略高一點。'
       };
       document.getElementById('s1Feedback').innerHTML = `<strong class="text-emerald-700">${msg[key]}</strong>`;
       if (count === 3) document.getElementById('toStage2').disabled = false;
@@ -405,7 +427,7 @@
       updateTotalScore();
     }
 
-    function hitFinger(code) {
+    function hitFinger(event, code) {
       if (fingerStep >= fingerTasks.length) return;
       const current = fingerTasks[fingerStep];
       if (code === current.target) {
@@ -414,12 +436,13 @@
           document.getElementById('fingerPrompt').textContent = `題目 ${fingerStep + 1}/3：${fingerTasks[fingerStep].label}`;
           document.getElementById('s3Feedback').innerHTML = '<strong class="text-emerald-700">答對了！請繼續點下一題。</strong>';
         } else {
-          document.getElementById('fingerPrompt').textContent = '指法辨識 3/3 全部答對！';
-          document.getElementById('s3Feedback').innerHTML = '<strong class="text-emerald-700">太棒了！可以前往最後一關「力度與手型問答」。</strong>';
+          document.getElementById('fingerPrompt').textContent = 'C 大調指法辨識 3/3 全部答對！';
+          document.getElementById('s3Feedback').innerHTML = '<strong class="text-emerald-700">太棒了！可以前往最後一關「力度與基本功問答」。</strong>';
           document.getElementById('toStage4').disabled = false;
         }
       } else {
-        document.getElementById('s3Feedback').innerHTML = '<strong class="text-rose-600">✕ 點錯手指囉！再確認一次左右手與 1–5 編號。</strong>';
+        showWrongMark(document.getElementById('s3Container'), event.clientX, event.clientY);
+        document.getElementById('s3Feedback').innerHTML = '<strong class="text-rose-600">✕ 點錯手指囉！記住右手是 Do(1)→Sol(5)，左手相反是 Do(5)→Sol(1)。</strong>';
       }
       updateTotalScore();
     }
@@ -430,7 +453,7 @@
         b.className = `q${qNum}-btn py-2 px-3 rounded-lg bg-white border border-[#141E30]/15 text-xs font-bold cursor-pointer`;
       });
       el.className = `q${qNum}-btn py-2 px-3 rounded-lg bg-[#141E30] text-[#E5CF9C] border-2 border-[#C5A059] text-xs font-bold cursor-pointer`;
-      if (quizAns[1] !== null && quizAns[2] !== null && quizAns[3] !== null) {
+      if (quizAns[1] !== null && quizAns[2] !== null) {
         document.getElementById('finishBtn').disabled = false;
       }
       updateTotalScore();
@@ -441,8 +464,8 @@
       document.getElementById('finalScore').textContent = score;
       document.getElementById('finalComment').textContent =
         score >= 80
-          ? '恭喜通關單元二！你已成功找出所有坐姿與手型錯誤，並掌握 1–5 指法與力度記號，已解鎖單元三：初級啟蒙循序練習！'
-          : '差一點點！可以重新檢查關卡 4 的力度與觸鍵題目，再挑戰一次拿滿分。';
+          ? '恭喜通關單元二！你已找出所有坐姿與手型錯誤，並掌握 C 大調 1–5 指法與力度記號，已解鎖單元三：初級啟蒙循序練習！'
+          : '差一點點！可以重新檢查關卡 4 的力度記號題目，再挑戰一次拿滿分。';
       const modal = document.getElementById('resultModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
